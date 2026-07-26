@@ -9,6 +9,7 @@
 #include "dvd/dvd_plugin.h"
 #include "neofetch/neofetch_plugin.h"
 #include "music/music_plugin.h"
+#include "theme/theme_plugin.h"
 
 void loadPlugins()
 {
@@ -21,4 +22,5 @@ void loadPlugins()
     registerPlugin(&dvdPlugin);
     registerPlugin(&neofetchPlugin);
     registerPlugin(&musicPlugin);
+    registerPlugin(&themePlugin);
 }

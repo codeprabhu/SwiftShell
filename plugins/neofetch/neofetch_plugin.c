@@ -8,6 +8,8 @@
 
 static void neofetch_execute(int argc, char* argv[])
 {
+    (void)argc;
+    (void)argv;
     struct utsname info;
     uname(&info);
 
@@ -56,20 +58,6 @@ static void neofetch_execute(int argc, char* argv[])
     "／￣|　　 |　|　|",
     "| (￣ヽ＿_ヽ_)__)",
     "＼二つ"
-    };
-
-    const char* infoLines[] =
-    {
-        "",
-        "---------------------------",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
     };
 
     for(int i = 0; i < 11; i++)

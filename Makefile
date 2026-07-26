@@ -39,7 +39,8 @@ FRAMEWORK = \
 	src/executor.c\
 	src/app_manager.c \
 	src/services/ai/ai.c \
-	src/services/http/http.c
+	src/services/http/http.c \
+	src/theme.c
 
 PLUGINS = \
 	plugins/plugin_loader.c \
@@ -73,7 +74,8 @@ PLUGINS = \
 	plugins/dvd/dvd_plugin.c \
 	plugins/neofetch/neofetch_plugin.c \
 	plugins/music/music_plugin.c \
-	plugins/music/dashboard/dashboard.c 
+	plugins/music/dashboard/dashboard.c \
+	plugins/theme/theme_plugin.c
 	
 SRC = \
 	$(APPS) \

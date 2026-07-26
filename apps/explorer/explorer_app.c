@@ -75,9 +75,10 @@ void startExplorer()
                     if(entries[selected].isDirectory)
                     {
                         char newPath[PATH_MAX];
-                        snprintf(
-                            newPath,sizeof(newPath),"%s/%s",
-                            currentPath,entries[selected].name);
+                        int written = snprintf(newPath,sizeof(newPath),
+                        "%s/%s",currentPath,entries[selected].name);
+                        if(written < 0 || (size_t)written >= sizeof(newPath))
+                            continue;
                         strcpy(currentPath, newPath);
                         selected = 0;
                     }

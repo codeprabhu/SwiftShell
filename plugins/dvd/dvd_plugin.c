@@ -14,6 +14,8 @@
 
 static void dvd_execute(int argc, char** argv)
 {
+    (void)argc;
+    (void)argv;
     enableRawMode();
     srand(time(NULL));
     struct winsize ws;
