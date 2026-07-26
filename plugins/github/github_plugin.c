@@ -135,16 +135,34 @@ static void handleReleases(int argc,char** argv)
 
 void github_execute(int argc, char** argv)
 {
+    if(argc < 2)
+    {
+        printf("GitHub CLI\n\n");
+        printf("Usage:\n");
+        printf("  github user <username>\n");
+        printf("  github repo <owner/repository>\n");
+        printf("  github issues <owner/repository>\n");
+        printf("  github releases <owner/repository>\n");
+        return;
+    }
+
     if(strcmp(argv[1], "user") == 0)
         handleUser(argc, argv);
+
     else if(strcmp(argv[1], "repo") == 0)
         handleRepo(argc, argv);
+
     else if(strcmp(argv[1], "issues") == 0)
-        handleIssues(argc,argv);
+        handleIssues(argc, argv);
+
     else if(strcmp(argv[1], "releases") == 0)
-        handleReleases(argc,argv);
+        handleReleases(argc, argv);
+
     else
-        printf("Unknown GitHub command.\n");
+    {
+        printf("Unknown GitHub command: %s\n", argv[1]);
+        printf("Try: github user | repo | issues | releases\n");
+    }
 }
 
 Plugin githubPlugin = 

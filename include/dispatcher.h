@@ -3,6 +3,6 @@
 
 #include "parser.h"
 
-void dispatchCommand(ParsedCommand* cmd);
+int dispatchCommand(ParsedCommand* cmd);
 
 #endif

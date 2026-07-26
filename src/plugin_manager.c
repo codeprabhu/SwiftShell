@@ -27,4 +27,3 @@ void listPlugins()
     for(int i = 0; i < pluginCount; i++)
         printf("%s - %s\n", plugins[i]->name, plugins[i]->description);
 }
-

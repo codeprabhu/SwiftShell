@@ -18,7 +18,8 @@ void startShell()
     loadPlugins();
     loadApps();
 
-    while(1)
+    int running = 1;
+    while(running)
     {
         printf("swift> ");
         if(fgets(input, sizeof(input), stdin) == NULL)
@@ -28,10 +29,11 @@ void startShell()
 
         ParsedCommand cmd = parseInput(input);
         
-        dispatchCommand(&cmd);
-        
+        running = dispatchCommand(&cmd);    
         freeParsedCommand(&cmd);
 
+        if(!running)
+            break;
     }
     
 }

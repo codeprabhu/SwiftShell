@@ -10,7 +10,6 @@ void startClock()
     enableRawMode();
 
     ClockMode mode = CLOCK_MODE;
-
     ClockState state = {0};
 
     state.remainingSeconds = 15 * 60;
@@ -56,13 +55,25 @@ void startClock()
                     break;
 
                 case ' ':
-
                     if(mode != CLOCK_MODE)
                     {
                         if(!state.running)
                         {
                             state.running = 1;
-                            state.startTime = time(NULL);
+
+                            /*
+                             * For stopwatch, move startTime backwards
+                             * by however much time was already elapsed.
+                             */
+                            if(mode == STOPWATCH_MODE)
+                            {
+                                state.startTime =
+                                    time(NULL) - state.elapsedSeconds;
+                            }
+                            else
+                            {
+                                state.startTime = time(NULL);
+                            }
                         }
                         else
                         {
@@ -74,7 +85,6 @@ void startClock()
 
                 case 'r':
                 case 'R':
-
                     state.running = 0;
 
                     if(mode == TIMER_MODE)
@@ -85,13 +95,13 @@ void startClock()
                     if(mode == STOPWATCH_MODE)
                     {
                         state.elapsedSeconds = 0;
+                        state.startTime = 0;
                     }
 
                     break;
 
                 case 'q':
                 case 'Q':
-
                     running = 0;
                     break;
             }

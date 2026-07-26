@@ -27,4 +27,3 @@ void listApps()
     for(int i = 0; i < appCount; i++)
         printf("%s - %s\n", apps[i]->name, apps[i]->description);
 }
-
