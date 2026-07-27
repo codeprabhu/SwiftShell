@@ -3,6 +3,9 @@ CC = gcc
 CFLAGS = -Wall -Wextra -Iinclude
 LDFLAGS = -lcjson -lm
 
+PREFIX ?= /usr/local
+BINDIR = $(PREFIX)/bin
+
 APPS = \
 	apps/app_loader.c \
 	apps/swifTop/swifTop_app.c \
@@ -13,7 +16,7 @@ APPS = \
 	apps/swifTop/metrics/threads.c \
 	apps/swifTop/metrics/disk.c \
 	apps/swifTop/metrics/process.c \
- 	apps/swifTop/models/system_stats.c \
+	apps/swifTop/models/system_stats.c \
 	apps/swifTop/history/history.c \
 	apps/swifTop/widgets/graph.c \
 	apps/swifTop/terminal/terminal.c \
@@ -36,7 +39,7 @@ FRAMEWORK = \
 	src/plugin_manager.c \
 	src/parser.c \
 	src/dispatcher.c \
-	src/executor.c\
+	src/executor.c \
 	src/app_manager.c \
 	src/services/ai/ai.c \
 	src/services/http/http.c \
@@ -76,13 +79,15 @@ PLUGINS = \
 	plugins/music/music_plugin.c \
 	plugins/music/dashboard/dashboard.c \
 	plugins/theme/theme_plugin.c
-	
+
 SRC = \
 	$(APPS) \
 	$(FRAMEWORK) \
 	$(PLUGINS)
 
 TARGET = swift
+
+.PHONY: all run clean install uninstall
 
 all:
 	$(CC) $(CFLAGS) $(SRC) -o $(TARGET) $(LDFLAGS)
@@ -92,3 +97,9 @@ run: all
 
 clean:
 	rm -f $(TARGET)
+
+install: all
+	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
+
+uninstall:
+	rm -f $(DESTDIR)$(BINDIR)/$(TARGET)
