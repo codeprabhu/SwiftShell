@@ -1,17 +1,17 @@
 #define _DEFAULT_SOURCE
-#include <limits.h>
-#include <string.h>
-#include <unistd.h>
-#include <stdio.h>
-
 #include "explorer_app.h"
 
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "../src/services/terminal/terminal.h"
 #include "dashboard/dashboard.h"
 #include "services/file_service.h"
 
-#include "../spotify/terminal/terminal.h"
-
 #define MAX_FILES 1024
+#define KEY_BACKSPACE 127
 
 void startExplorer()
 {
@@ -19,10 +19,11 @@ void startExplorer()
 
     char currentPath[PATH_MAX];
 
-    getcwd(
-        currentPath,
-        sizeof(currentPath)
-    );
+    if (getcwd(currentPath, sizeof(currentPath)) == NULL) {
+        perror("getcwd");
+        disableRawMode();
+        return;
+    }
 
     FileEntry entries[MAX_FILES];
 
@@ -30,28 +31,15 @@ void startExplorer()
 
     int running = 1;
 
-    while(running)
-    {
-        int count =
-            loadDirectory(
-                currentPath,
-                entries,
-                MAX_FILES
-            );
+    while (running) {
+        int count = loadDirectory(currentPath, entries, MAX_FILES);
 
-        renderFileDashboard(
-            currentPath,
-            entries,
-            count,
-            selected
-        );
+        renderFileDashboard(currentPath, entries, count, selected);
 
-        if(keyPressed())
-        {
+        if (keyPressed()) {
             char key = readKey();
 
-            switch(key)
-            {
+            switch (key) {
                 case 'q':
                 case 'Q':
                     running = 0;
@@ -59,26 +47,28 @@ void startExplorer()
 
                 case 'w':
                 case 'W':
-                    if(selected > 0)
+                    if (selected > 0)
                         selected--;
                     break;
 
                 case 's':
                 case 'S':
-                    if(selected < count - 1)
+                    if (selected < count - 1)
                         selected++;
                     break;
 
-                case '\n':
-                case 13:
-                {
-                    if(entries[selected].isDirectory)
-                    {
+                case '\n': {
+                    if (entries[selected].isDirectory) {
                         char newPath[PATH_MAX];
-                        int written = snprintf(newPath,sizeof(newPath),
-                        "%s/%s",currentPath,entries[selected].name);
-                        if(written < 0 || (size_t)written >= sizeof(newPath))
-                            continue;
+                        int written = snprintf(newPath, sizeof(newPath), "%s/%s", currentPath,
+                                               entries[selected].name);
+
+                        if (written < 0 || (size_t) written >= sizeof(newPath)) {
+                            printf("Too many files\n");
+                            running = 0;
+                            break;
+                        }
+
                         strcpy(currentPath, newPath);
                         selected = 0;
                     }
@@ -86,13 +76,11 @@ void startExplorer()
                     break;
                 }
 
-                case 127:
-                case 8:
-                {
-                    char *lastSlash = strrchr(currentPath, '/');
+                case KEY_BACKSPACE:
+                case 8: {
+                    char* lastSlash = strrchr(currentPath, '/');
 
-                    if(lastSlash != NULL &&
-                    lastSlash != currentPath)
+                    if (lastSlash != NULL && lastSlash != currentPath)
                         *lastSlash = '\0';
 
                     selected = 0;
@@ -107,9 +95,5 @@ void startExplorer()
     disableRawMode();
 }
 
-App explorerApp =
-{
-    .name = "explorer",
-    .description = "Terminal file explorer",
-    .run = startExplorer
-};
+App explorerApp = {
+    .name = "explorer", .description = "Terminal file explorer", .run = startExplorer};

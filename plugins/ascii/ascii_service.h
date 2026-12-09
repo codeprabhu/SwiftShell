@@ -3,4 +3,5 @@
 
 int asciiImage(const char* filename, int width);
 int getTerminalWidth();
+
 #endif

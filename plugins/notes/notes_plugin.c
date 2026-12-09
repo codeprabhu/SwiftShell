@@ -1,61 +1,48 @@
+#include "notes_plugin.h"
+
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
-#include "notes_plugin.h"
-#include <linux/limits.h>
+static const char* pathParts[] = {".local", ".local/share", ".local/share/swiftshell"};
 
 static int getNotesPath(char* path, size_t size)
 {
     const char* home = getenv("HOME");
 
-    if(home == NULL)
+    if (home == NULL)
         return -1;
 
-    char localDir[PATH_MAX];
-    char shareDir[PATH_MAX];
-    char swiftDir[PATH_MAX];
+    for (size_t i = 0; i < sizeof(pathParts) / sizeof(pathParts[0]); i++) {
+        char dir[PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", home, pathParts[i]);
+        mkdir(dir, 0755);
+    }
 
-    snprintf(localDir, sizeof(localDir),
-             "%s/.local", home);
-
-    snprintf(shareDir, sizeof(shareDir),
-             "%s/.local/share", home);
-
-    snprintf(swiftDir, sizeof(swiftDir),
-             "%s/.local/share/swiftshell", home);
-
-    mkdir(localDir, 0755);
-    mkdir(shareDir, 0755);
-    mkdir(swiftDir, 0755);
-
-    snprintf(path, size,
-             "%s/.local/share/swiftshell/notes.txt",
-             home);
+    snprintf(path, size, "%s/.local/share/swiftshell/notes.txt", home);
 
     return 0;
 }
 
-void addNote(int argc, char** argv)
+static void addNote(int argc, char** argv)
 {
     char path[PATH_MAX];
 
-    if(getNotesPath(path, sizeof(path)) != 0)
-    {
+    if (getNotesPath(path, sizeof(path)) != 0) {
         printf("Failed to determine notes path\n");
         return;
     }
 
     FILE* file = fopen(path, "a");
 
-    if(file == NULL)
-    {
+    if (file == NULL) {
         printf("Failed to open notes file\n");
         return;
     }
 
-    for(int i = 2; i < argc; i++)
+    for (int i = 2; i < argc; i++)
         fprintf(file, "%s ", argv[i]);
 
     fprintf(file, "\n");
@@ -64,20 +51,20 @@ void addNote(int argc, char** argv)
     printf("Note added successfully\n");
 }
 
-void clearNotes()
+static void clearNotes(int argc, char** argv)
 {
+    (void) argc;
+    (void) argv;
     char path[PATH_MAX];
 
-    if(getNotesPath(path, sizeof(path)) != 0)
-    {
+    if (getNotesPath(path, sizeof(path)) != 0) {
         printf("Failed to determine notes path\n");
         return;
     }
 
     FILE* file = fopen(path, "w");
 
-    if(file == NULL)
-    {
+    if (file == NULL) {
         printf("Failed to clear notes\n");
         return;
     }
@@ -87,20 +74,20 @@ void clearNotes()
     printf("All notes cleared\n");
 }
 
-void listNotes()
+static void listNotes(int argc, char** argv)
 {
+    (void) argc;
+    (void) argv;
     char path[PATH_MAX];
 
-    if(getNotesPath(path, sizeof(path)) != 0)
-    {
+    if (getNotesPath(path, sizeof(path)) != 0) {
         printf("Failed to determine notes path\n");
         return;
     }
 
     FILE* file = fopen(path, "r");
 
-    if(file == NULL)
-    {
+    if (file == NULL) {
         printf("No notes found\n");
         return;
     }
@@ -108,16 +95,21 @@ void listNotes()
     char buffer[1024];
     int noteNumber = 1;
 
-    while(fgets(buffer, sizeof(buffer), file))
+    while (fgets(buffer, sizeof(buffer), file))
         printf("%d. %s", noteNumber++, buffer);
 
     fclose(file);
 }
 
+static const struct
+{
+    const char* name;
+    void (*handler)(int, char**);
+} commands[] = {{"add", addNote}, {"list", listNotes}, {"clear", clearNotes}};
+
 void notes_execute(int argc, char** argv)
 {
-    if(argc < 2)
-    {
+    if (argc < 2) {
         printf("Usage:\n");
         printf("  notes add <text>\n");
         printf("  notes list\n");
@@ -125,22 +117,16 @@ void notes_execute(int argc, char** argv)
         return;
     }
 
-    if(strcmp(argv[1], "add") == 0)
-        addNote(argc, argv);
+    size_t count = sizeof(commands) / sizeof(commands[0]);
 
-    else if(strcmp(argv[1], "list") == 0)
-        listNotes();
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(argv[1], commands[i].name) == 0) {
+            commands[i].handler(argc, argv);
+            return;
+        }
+    }
 
-    else if(strcmp(argv[1], "clear") == 0)
-        clearNotes();
-
-    else
-        printf("Note command %s unknown\n", argv[1]);
+    printf("Note command %s unknown\n", argv[1]);
 }
 
-Plugin notesPlugin =
-{
-    .name = "notes",
-    .description = "Note Manager",
-    .execute = notes_execute
-};
+Plugin notesPlugin = {.name = "notes", .description = "Note Manager", .execute = notes_execute};

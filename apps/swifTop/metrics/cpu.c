@@ -1,6 +1,6 @@
-#include <stdio.h>
-
 #include "cpu.h"
+
+#include <stdio.h>
 
 static unsigned long previousIdle = 0;
 static unsigned long previousTotal = 0;
@@ -9,7 +9,7 @@ float getCPUUsage()
 {
     FILE* fp = fopen("/proc/stat", "r");
 
-    if(fp == NULL)
+    if (fp == NULL)
         return 0;
 
     unsigned long user;
@@ -21,32 +21,20 @@ float getCPUUsage()
     unsigned long softirq;
     unsigned long steal;
 
-    fscanf(fp,
-           "cpu %lu %lu %lu %lu %lu %lu %lu %lu",
-           &user,
-           &nice,
-           &system,
-           &idle,
-           &iowait,
-           &irq,
-           &softirq,
-           &steal);
+    int parsed = fscanf(fp, "cpu %lu %lu %lu %lu %lu %lu %lu %lu", &user, &nice, &system, &idle,
+                        &iowait, &irq, &softirq, &steal);
 
     fclose(fp);
 
+    if (parsed != 8)
+        return 0;
+
     unsigned long idleTime = idle + iowait;
 
-    unsigned long nonIdle =
-        user +
-        nice +
-        system +
-        irq +
-        softirq +
-        steal;
+    unsigned long nonIdle = user + nice + system + irq + softirq + steal;
 
     unsigned long total = idleTime + nonIdle;
-    if(previousTotal == 0)
-    {
+    if (previousTotal == 0) {
         previousTotal = total;
         previousIdle = idleTime;
         return 0;
@@ -58,11 +46,10 @@ float getCPUUsage()
     previousTotal = total;
     previousIdle = idleTime;
 
-    if(totalDiff == 0)
+    if (totalDiff == 0)
         return 0;
 
-    float cpuUsage =
-        100.0f * (1.0f - ((float)idleDiff / totalDiff));
+    float cpuUsage = 100.0f * (1.0f - ((float) idleDiff / totalDiff));
 
     return cpuUsage;
 }

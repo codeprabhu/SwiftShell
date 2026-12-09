@@ -1,36 +1,26 @@
+#include "spotify_service.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "spotify_service.h"
-
-static void trimNewline(char* str)
-{
-    size_t len = strlen(str);
-    if(len > 0 && str[len - 1] == '\n')
-        str[len - 1] = '\0';
-}
 
 void downloadAlbumCover(const char* url)
 {
     char command[2048];
 
-    snprintf(command, sizeof(command),
-        "curl -L -s \"%s\" -o /tmp/swiftshell_cover.jpg", url);
-    system("ls -l /tmp/swiftshell_cover.jpg");
+    snprintf(command, sizeof(command), "curl -L -s \"%s\" -o /tmp/swiftshell_cover.jpg", url);
     system(command);
 }
 
 static int runCommand(const char* command, char* output, size_t size)
 {
     FILE* fp = popen(command, "r");
-    if(fp == NULL)
+    if (fp == NULL)
         return -1;
     output[0] = '\0';
     char buffer[256];
-    while(fgets(buffer, sizeof(buffer), fp))
-    {
-        if(strlen(output) + strlen(buffer) + 1 >= size)
+    while (fgets(buffer, sizeof(buffer), fp)) {
+        if (strlen(output) + strlen(buffer) + 1 >= size)
             break;
         strcat(output, buffer);
     }
@@ -41,47 +31,46 @@ static int runCommand(const char* command, char* output, size_t size)
 int getCurrentTrack(SpotifyTrack* track)
 {
     char output[2048];
-    if(runCommand(
-        "sh -c 'playerctl metadata --format \"{{title}}\n{{artist}}\n{{album}}\n{{mpris:length}}\n{{mpris:artUrl}}\"; playerctl status; playerctl position'",
-        output, sizeof(output)) != 0)
+    if (runCommand("sh -c 'playerctl metadata --format "
+                   "\"{{title}}\n{{artist}}\n{{album}}\n{{mpris:length}}\n{{mpris:artUrl}}\"; "
+                   "playerctl status; playerctl position'",
+                   output, sizeof(output)) != 0)
         return -1;
-    if(strlen(output) == 0)
+    if (strlen(output) == 0)
         return -1;
-    
+
+    /* Destination fields, in the exact order the command emits them. */
+    struct Field
+    {
+        char* dest;
+        size_t size;
+    };
+
+    struct Field fields[] = {
+        {track->title, sizeof(track->title)},   {track->artist, sizeof(track->artist)},
+        {track->album, sizeof(track->album)},   {NULL, 0},
+        {track->artUrl, sizeof(track->artUrl)}, {track->status, sizeof(track->status)}};
+
     char* line = strtok(output, "\n");
-    if(line == NULL) return -1;
-    strcpy(track->title, line);
 
-    line = strtok(NULL, "\n");
-    if(line == NULL) return -1;
-    strcpy(track->artist, line);
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
+        if (line == NULL)
+            return -1;
 
-    line = strtok(NULL, "\n");
-    if(line == NULL) return -1;
-    strcpy(track->album, line);
+        if (fields[i].dest == NULL) {
+            track->length = atoi(line) / 1000000;
+        } else {
+            snprintf(fields[i].dest, fields[i].size, "%s", line);
+        }
 
-    line = strtok(NULL, "\n");
-    if(line == NULL) return -1;
-    track->length = atoi(line) / 1000000;
+        line = strtok(NULL, "\n");
+    }
 
-    line = strtok(NULL, "\n");
-    if(line == NULL) return -1;
-    strcpy(track->artUrl, line);
-
-    line = strtok(NULL, "\n");
-    if(line == NULL) return -1;
-    strcpy(track->status, line);
-    
-    line = strtok(NULL, "\n");
-    if(line == NULL)
+    if (line == NULL)
         return -1;
-    track->position = (int)atof(line);
 
-    trimNewline(track->title);
-    trimNewline(track->artist);
-    trimNewline(track->album);
-    trimNewline(track->status);
-    trimNewline(track->artUrl);
+    track->position = (int) atof(line);
+
     return 0;
 }
 

@@ -1,8 +1,9 @@
-#include <unistd.h>
-#include <time.h>
-
 #include "calendar_app.h"
-#include "../spotify/terminal/terminal.h"
+
+#include <time.h>
+#include <unistd.h>
+
+#include "../src/services/terminal/terminal.h"
 #include "dashboard/dashboard.h"
 
 void startCalendar()
@@ -11,20 +12,24 @@ void startCalendar()
 
     time_t now = time(NULL);
 
-    struct tm current = *localtime(&now);
+    struct tm* nowPtr = localtime(&now);
+
+    if (nowPtr == NULL) {
+        disableRawMode();
+        return;
+    }
+
+    struct tm current = *nowPtr;
 
     int running = 1;
 
-    while(running)
-    {
+    while (running) {
         renderCalendar(&current);
 
-        if(keyPressed())
-        {
+        if (keyPressed()) {
             char key = readKey();
 
-            switch(key)
-            {
+            switch (key) {
                 case 'q':
                 case 'Q':
                     running = 0;
@@ -32,13 +37,9 @@ void startCalendar()
 
                 case 'n':
                 case 'N':
-                    current.tm_mon++;
-                    mktime(&current);
-                    break;
-
                 case 'p':
                 case 'P':
-                    current.tm_mon--;
+                    current.tm_mon += (key == 'p' || key == 'P') ? -1 : 1;
                     mktime(&current);
                     break;
             }
@@ -50,9 +51,4 @@ void startCalendar()
     disableRawMode();
 }
 
-App calendarApp =
-{
-    .name = "calendar",
-    .description = "Interactive calendar",
-    .run = startCalendar
-};
+App calendarApp = {.name = "calendar", .description = "Interactive calendar", .run = startCalendar};

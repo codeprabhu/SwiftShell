@@ -3,5 +3,5 @@
 
 #include "weather_model.h"
 
-int parseWeather(const char* json,Weather* weather);
+int parseWeather(const char* json, Weather* weather);
 #endif

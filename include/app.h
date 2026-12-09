@@ -6,6 +6,6 @@ typedef struct
     char* name;
     char* description;
     void (*run)();
-}App;
+} App;
 
 #endif

@@ -11,7 +11,6 @@ typedef struct
     int followers;
     int following;
     int publicRepos;
-
 } GitHubUser;
 
 #endif

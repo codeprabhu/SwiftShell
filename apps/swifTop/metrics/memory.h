@@ -2,4 +2,5 @@
 #define MEMORY_H
 
 float getRAMUsage();
+
 #endif

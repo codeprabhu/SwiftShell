@@ -8,6 +8,6 @@ typedef struct Plugin
 
     void (*execute)(int argc, char** argv);
 
-}Plugin;
+} Plugin;
 
 #endif

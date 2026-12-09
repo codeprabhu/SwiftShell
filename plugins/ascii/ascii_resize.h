@@ -3,7 +3,7 @@
 
 #include "ascii_image.h"
 
-Image resizeImage(Image* image,int newWidth);
+Image resizeImage(Image* image, int newWidth);
 void freeResizedImage(Image* image);
 
 #endif

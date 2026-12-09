@@ -3,10 +3,6 @@
 
 #include "../models/file_entry.h"
 
-int loadDirectory(
-    const char *path,
-    FileEntry entries[],
-    int maxEntries
-);
+int loadDirectory(const char* path, FileEntry entries[], int maxEntries);
 
 #endif

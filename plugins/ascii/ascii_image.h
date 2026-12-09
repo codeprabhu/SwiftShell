@@ -9,7 +9,7 @@ typedef struct
     int channels;
 } Image;
 
-int loadImage(const char* filename,Image* image);
+int loadImage(const char* filename, Image* image);
 void freeImage(Image* image);
 
 #endif

@@ -3,9 +3,6 @@
 
 #include "../history/history.h"
 
-int drawLineGraph(
-    History* history,
-    float values[]
-);
+void drawLineGraph(History* history, const float values[]);
 
 #endif

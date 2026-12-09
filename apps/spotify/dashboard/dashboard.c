@@ -1,60 +1,62 @@
+#include "dashboard.h"
+
 #include <stdio.h>
 #include <string.h>
-#include "dashboard.h"
+
+#include "../../../src/services/terminal/terminal.h"
 #include "../plugins/ascii/ascii_service.h"
 
-void clearedScreen()
+#define COVER_WIDTH 60
+
+static void formatTime(int seconds, char* buffer)
 {
-    printf("\033[2J");
-    printf("\033[H");
+    snprintf(buffer, 16, "%02d:%02d", seconds / 60, seconds % 60);
 }
 
-void formatTime(int seconds,char* buffer)
-{
-    sprintf(buffer,"%02d:%02d",seconds / 60,seconds % 60);
-}
-
-void drawProgressBar(int position,int length)
+void drawProgressBar(int position, int length)
 {
     const int width = 30;
     int filled = 0;
-    if(length > 0)
+    char bar[128];
+    int offset = 0;
+
+    if (length > 0)
         filled = position * width / length;
-    printf("[");
-    for(int i = 0; i < width; i++)
-    {
-        if(i < filled)
-            printf("█");
-        else
-            printf("░");
+
+    bar[offset++] = '[';
+
+    for (int i = 0; i < width; i++) {
+        const char* block = i < filled ? "█" : "░";
+        size_t len = strlen(block);
+
+        memcpy(bar + offset, block, len);
+        offset += len;
     }
-    printf("]");
+
+    bar[offset++] = ']';
+    bar[offset] = '\0';
+
+    printf("%s", bar);
 }
 
 void renderedDashboard(SpotifyTrack* track)
 {
-    clearedScreen();
+    clearScreen();
 
     printf("=============================================================\n");
     printf("                      🎵 Swiftify 🎵\n");
     printf("=============================================================\n\n");
 
-    int coverWidth = getTerminalWidth() / 3;
-
-    if(coverWidth > 40)
-        coverWidth = 40;
-    if(coverWidth < 20)
-        coverWidth = 20;
-    asciiImage("/tmp/swiftshell_cover.jpg",60);
+    asciiImage("/tmp/swiftshell_cover.jpg", COVER_WIDTH);
 
     printf("\n");
     printf("♪ %s\n\n", track->title);
     printf("Artist : %s\n", track->artist);
     printf("Album  : %s\n\n", track->album);
 
-    if(strcmp(track->status, "Playing") == 0)
+    if (strcmp(track->status, "Playing") == 0)
         printf("▶ Playing\n\n");
-    else if(strcmp(track->status, "Paused") == 0)
+    else if (strcmp(track->status, "Paused") == 0)
         printf("⏸ Paused\n\n");
     else
         printf("■ Stopped\n\n");
@@ -65,7 +67,7 @@ void renderedDashboard(SpotifyTrack* track)
     formatTime(track->position, current);
     formatTime(track->length, total);
 
-    drawProgressBar(track->position,track->length);
+    drawProgressBar(track->position, track->length);
 
     printf("\n");
     printf("%s / %s\n", current, total);

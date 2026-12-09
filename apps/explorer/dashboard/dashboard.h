@@ -1,13 +1,8 @@
-#ifndef DASHBOARD_H
-#define DASHBOARD_H
+#ifndef EXPLORER_DASHBOARD_H
+#define EXPLORER_DASHBOARD_H
 
 #include "../models/file_entry.h"
 
-void renderFileDashboard(
-    const char *path,
-    FileEntry entries[],
-    int count,
-    int selected
-);
+void renderFileDashboard(const char* path, const FileEntry* entries, int count, int selected);
 
 #endif

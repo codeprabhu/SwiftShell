@@ -1,5 +1,5 @@
-#ifndef DASHBOARD_H
-#define DASHBOARD_H
+#ifndef SWIFTOP_DASHBOARD_H
+#define SWIFTOP_DASHBOARD_H
 
 void startDashboard();
 

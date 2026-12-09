@@ -1,19 +1,24 @@
+#include "formatter.h"
+
 #include <stdio.h>
 #include <string.h>
 
-#include "formatter.h"
+static void rule(char c, int count)
+{
+    for (int i = 0; i < count; i++)
+        printf("%c", c);
+}
 
-void printSwiftsays(const char* message,const char* animal)
+void printSwiftsays(const char* message, const char* animal)
 {
     int len = strlen(message);
+
     printf(" ");
-    for(int i = 0; i < len + 2; i++)
-        printf("_");
+    rule('_', len + 2);
     printf("\n");
-    printf("< %s >\n",message);
+    printf("< %s >\n", message);
     printf(" ");
-    for(int i = 0; i < len + 2; i++)
-        printf("-");
+    rule('-', len + 2);
     printf("\n");
-    printf("%s\n",animal);
+    printf("%s\n", animal);
 }

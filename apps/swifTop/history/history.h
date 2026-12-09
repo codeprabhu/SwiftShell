@@ -1,25 +1,21 @@
 #ifndef HISTORY_H
 #define HISTORY_H
 
-#include "../models/system_stats.h"
 #define HISTORY_SIZE 60
 
-typedef struct 
+#include "../models/system_stats.h"
+
+typedef struct
 {
-    float cpu[60];
-    float ram[60];
-    float disk[60];
+    float cpu[HISTORY_SIZE];
+    float ram[HISTORY_SIZE];
+    float disk[HISTORY_SIZE];
     int current;
 
-}History;
+} History;
 
-void initHistory(
-    History* history
-);
+void initHistory(History* history);
 
-void addSample(
-    History* history,
-    SystemStats* stats
-);
+void addSample(History* history, SystemStats* stats);
 
 #endif

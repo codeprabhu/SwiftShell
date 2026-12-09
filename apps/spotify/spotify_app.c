@@ -1,34 +1,37 @@
-#include <unistd.h>
-#include <string.h>
-#include "terminal/terminal.h"
 #include "spotify_app.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
 #include "../include/app.h"
+#include "../src/services/terminal/terminal.h"
 #include "dashboard/dashboard.h"
 #include "services/spotify_service.h"
-#include "terminal/terminal.h"
-#include <stdio.h>
 
 void startSpotify()
 {
     SpotifyTrack track;
     char lastSong[256] = "";
-    enableRawMode();
-    int running = 1;
-    while(running)
-    {
 
-        getCurrentTrack(&track);
-        if(strcmp(lastSong, track.title) != 0)
-        {
-            strcpy(lastSong, track.title);
+    enableRawMode();
+
+    int running = 1;
+
+    while (running) {
+        if (getCurrentTrack(&track) != 0) {
+            usleep(100000);
+            continue;
+        }
+
+        if (strcmp(lastSong, track.title) != 0) {
+            snprintf(lastSong, sizeof(lastSong), "%s", track.title);
             downloadAlbumCover(track.artUrl);
         }
         renderedDashboard(&track);
-        if(keyPressed())
-        {
+        if (keyPressed()) {
             char key = readKey();
-            switch(key)
-            {
+            switch (key) {
                 case 'q':
                 case 'Q':
                     running = 0;
@@ -56,7 +59,4 @@ void startSpotify()
 }
 
 App spotifyApp = {
-    .name = "spotify",
-    .description = "Interactive Spotify client",
-    .run = startSpotify
-};
+    .name = "spotify", .description = "Interactive Spotify client", .run = startSpotify};

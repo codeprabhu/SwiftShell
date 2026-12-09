@@ -1,72 +1,34 @@
-#include <stdio.h>
-
 #include "dashboard.h"
 
-static void clearScreen()
-{
-    printf("\033[2J");
-    printf("\033[H");
-}
+#include <stdio.h>
 
-void renderFileDashboard(
-    const char *path,
-    FileEntry entries[],
-    int count,
-    int selected
-)
+#include "../../../src/services/terminal/terminal.h"
+
+void renderFileDashboard(const char* path, const FileEntry* entries, int count, int selected)
 {
     clearScreen();
 
-    printf(
-        "=========================================\n"
-    );
+    printf("=========================================\n");
+    printf("           Swift Explorer\n");
+    printf("=========================================\n\n");
 
-    printf(
-        "           Swift Explorer\n"
-    );
+    printf("Path: %s\n\n", path);
 
-    printf(
-        "=========================================\n\n"
-    );
-
-    printf(
-        "Path: %s\n\n",
-        path
-    );
-
-    for(int i = 0; i < count; i++)
-    {
-        if(i == selected)
+    for (int i = 0; i < count; i++) {
+        if (i == selected)
             printf("> ");
         else
             printf("  ");
 
-        if(entries[i].isDirectory)
+        if (entries[i].isDirectory)
             printf("[DIR] ");
         else
             printf("      ");
 
-        printf(
-            "%s\n",
-            entries[i].name
-        );
+        printf("%s\n", entries[i].name);
     }
 
     printf("\n");
 
-    printf(
-        "W/S Navigate\n"
-    );
-
-    printf(
-        "Enter Open Directory\n"
-    );
-
-    printf(
-        "Backspace Parent Directory\n"
-    );
-
-    printf(
-        "Q Quit\n"
-    );
+    printf("W/S Navigate\nEnter Open Directory\nBackspace Parent Directory\nQ Quit\n");
 }

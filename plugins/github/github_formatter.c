@@ -1,12 +1,24 @@
+#include "github_formatter.h"
+
 #include <stdio.h>
 
-#include "github_formatter.h"
+#define HEADER_DASHES 30
+
+static void printHeader(const char* title, int dashes)
+{
+    printf("\n");
+    printf("%s\n", title);
+
+    for (int i = 0; i < dashes; i++)
+        printf("-");
+
+    printf("\n");
+}
 
 void printGitHubUser(GitHubUser* user)
 {
-    printf("\n");
-    printf("GitHub User\n");
-    printf("----------------------------\n");
+    printHeader("GitHub User", HEADER_DASHES);
+
     printf("Name        : %s\n", user->name);
     printf("Username    : %s\n", user->login);
     printf("Followers   : %d\n", user->followers);
@@ -19,46 +31,40 @@ void printGitHubUser(GitHubUser* user)
 
 void printGitHubRepo(GitHubRepo* repo)
 {
-    printf("\n");
-    printf("Repository\n");
-    printf("----------------------------\n");
-    printf("Name         : %s\n",repo->name);
-    printf("Owner        : %s\n",repo->owner);
-    printf("Description  : %s\n",repo->description);
-    printf("Language     : %s\n",repo->language);
-    printf("Stars        : %d\n",repo->stars);
-    printf("Forks        : %d\n",repo->forks);
-    printf("Watchers     : %d\n",repo->watchers);
-    printf("Open Issues  : %d\n",repo->openIssues);
-    printf("License      : %s\n",repo->license);
-    printf("Homepage     : %s\n",repo->homepage);
+    printHeader("Repository", HEADER_DASHES);
+
+    printf("Name         : %s\n", repo->name);
+    printf("Owner        : %s\n", repo->owner);
+    printf("Description  : %s\n", repo->description);
+    printf("Language     : %s\n", repo->language);
+    printf("Stars        : %d\n", repo->stars);
+    printf("Forks        : %d\n", repo->forks);
+    printf("Watchers     : %d\n", repo->watchers);
+    printf("Open Issues  : %d\n", repo->openIssues);
+    printf("License      : %s\n", repo->license);
+    printf("Homepage     : %s\n", repo->homepage);
     printf("\n");
 }
 
-void printGitHubIssues(GitHubIssue issues[],int count)
+void printGitHubIssues(GitHubIssue issues[], int count)
 {
-    printf("\n");
-    printf("Open Issues\n");
-    printf("-----------------------------\n");
-    for(int i = 0; i < count; i++)
-    {
-        printf("#%-8d %s\n",
-               issues[i].number,
-               issues[i].title);
-    }
+    printHeader("Open Issues", HEADER_DASHES);
+
+    for (int i = 0; i < count; i++)
+        printf("#%-8d %s\n", issues[i].number, issues[i].title);
+
     printf("\n");
 }
 
 void printGitHubRelease(GitHubRelease* release)
 {
-    printf("\n");
-    printf("Latest Release\n");
-    printf("----------------------------\n");
-    printf("Version     : %s\n",release->tag);
-    printf("Name        : %s\n",release->name);
-    printf("Published   : %s\n",release->published);
+    printHeader("Latest Release", HEADER_DASHES);
+
+    printf("Version     : %s\n", release->tag);
+    printf("Name        : %s\n", release->name);
+    printf("Published   : %s\n", release->published);
     printf("\nRelease Notes\n");
-    printf("----------------------------\n");
-    printf("%.500s\n",release->body);
+    printHeader("Release Notes", HEADER_DASHES);
+    printf("%.500s\n", release->body);
     printf("\n");
 }

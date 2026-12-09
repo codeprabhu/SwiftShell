@@ -14,7 +14,6 @@ typedef struct
     int forks;
     int watchers;
     int openIssues;
-
 } GitHubRepo;
 
 #endif

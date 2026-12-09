@@ -1,26 +1,19 @@
 #include "history.h"
 
+#include <string.h>
+
 void initHistory(History* history)
 {
-     history->current = 0;
-    for(int i = 0; i < HISTORY_SIZE; i++)
-    {
-        history->cpu[i] = 0;
-        history->ram[i] = 0;
-        history->disk[i] = 0;
-    }
+    memset(history, 0, sizeof(*history));
 }
 
-void addSample(
-    History* history,
-    SystemStats* stats
-)
+void addSample(History* history, SystemStats* stats)
 {
     history->cpu[history->current] = stats->cpuUsage;
     history->ram[history->current] = stats->ramUsage;
     history->disk[history->current] = stats->diskUsage;
     history->current++;
 
-    if(history->current >= HISTORY_SIZE)
+    if (history->current >= HISTORY_SIZE)
         history->current = 0;
 }

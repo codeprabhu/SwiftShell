@@ -1,10 +1,14 @@
-#include <unistd.h>
-#include <time.h>
-
 #include "clock_app.h"
+
+#include <time.h>
+#include <unistd.h>
+
 #include "../include/app.h"
+#include "../src/services/terminal/terminal.h"
 #include "dashboard/dashboard.h"
-#include "../spotify/terminal/terminal.h"
+
+#define TIMER_DEFAULT (15 * 60)
+
 void startClock()
 {
     enableRawMode();
@@ -12,14 +16,12 @@ void startClock()
     ClockMode mode = CLOCK_MODE;
     ClockState state = {0};
 
-    state.remainingSeconds = 15 * 60;
+    state.remainingSeconds = TIMER_DEFAULT;
 
     int running = 1;
 
-    while(running)
-    {
-        switch(mode)
-        {
+    while (running) {
+        switch (mode) {
             case CLOCK_MODE:
                 renderClockDashboard();
                 break;
@@ -33,12 +35,10 @@ void startClock()
                 break;
         }
 
-        if(keyPressed())
-        {
+        if (keyPressed()) {
             char key = readKey();
 
-            switch(key)
-            {
+            switch (key) {
                 case 'c':
                 case 'C':
                     mode = CLOCK_MODE;
@@ -55,29 +55,22 @@ void startClock()
                     break;
 
                 case ' ':
-                    if(mode != CLOCK_MODE)
-                    {
-                        if(!state.running)
-                        {
-                            state.running = 1;
+                    if (mode == CLOCK_MODE)
+                        break;
 
-                            /*
-                             * For stopwatch, move startTime backwards
-                             * by however much time was already elapsed.
-                             */
-                            if(mode == STOPWATCH_MODE)
-                            {
-                                state.startTime =
-                                    time(NULL) - state.elapsedSeconds;
-                            }
-                            else
-                            {
-                                state.startTime = time(NULL);
-                            }
-                        }
-                        else
-                        {
-                            state.running = 0;
+                    if (state.running) {
+                        state.running = 0;
+                    } else {
+                        state.running = 1;
+
+                        /*
+                         * For stopwatch, move startTime backwards
+                         * by however much time was already elapsed.
+                         */
+                        if (mode == STOPWATCH_MODE) {
+                            state.startTime = time(NULL) - state.elapsedSeconds;
+                        } else {
+                            state.startTime = time(NULL);
                         }
                     }
 
@@ -87,13 +80,11 @@ void startClock()
                 case 'R':
                     state.running = 0;
 
-                    if(mode == TIMER_MODE)
-                    {
-                        state.remainingSeconds = 15 * 60;
+                    if (mode == TIMER_MODE) {
+                        state.remainingSeconds = TIMER_DEFAULT;
                     }
 
-                    if(mode == STOPWATCH_MODE)
-                    {
+                    if (mode == STOPWATCH_MODE) {
                         state.elapsedSeconds = 0;
                         state.startTime = 0;
                     }
@@ -107,25 +98,28 @@ void startClock()
             }
         }
 
-        if(mode == STOPWATCH_MODE && state.running)
-        {
-            state.elapsedSeconds =
-                time(NULL) - state.startTime;
-        }
+        switch (mode) {
+            case STOPWATCH_MODE:
+                if (state.running) {
+                    state.elapsedSeconds = time(NULL) - state.startTime;
+                }
+                break;
 
-        if(mode == TIMER_MODE && state.running)
-        {
-            int elapsed =
-                time(NULL) - state.startTime;
+            case TIMER_MODE:
+                if (state.running) {
+                    int elapsed = time(NULL) - state.startTime;
 
-            state.remainingSeconds =
-                15 * 60 - elapsed;
+                    state.remainingSeconds = TIMER_DEFAULT - elapsed;
 
-            if(state.remainingSeconds <= 0)
-            {
-                state.remainingSeconds = 0;
-                state.running = 0;
-            }
+                    if (state.remainingSeconds <= 0) {
+                        state.remainingSeconds = 0;
+                        state.running = 0;
+                    }
+                }
+                break;
+
+            default:
+                break;
         }
 
         usleep(100000);
@@ -134,9 +128,4 @@ void startClock()
     disableRawMode();
 }
 
-App clockApp =
-{
-    .name = "clock",
-    .description = "Clock, Timer and Stopwatch",
-    .run = startClock
-};
+App clockApp = {.name = "clock", .description = "Clock, Timer and Stopwatch", .run = startClock};

@@ -3,6 +3,6 @@
 
 #include "ascii_image.h"
 
-void printAsciiImage(Image* image,char* ascii);
+void printAsciiImage(Image* image, char* ascii);
 
 #endif

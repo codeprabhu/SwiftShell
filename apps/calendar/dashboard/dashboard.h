@@ -3,6 +3,6 @@
 
 #include <time.h>
 
-void renderCalendar(struct tm *current);
+void renderCalendar(struct tm* current);
 
 #endif

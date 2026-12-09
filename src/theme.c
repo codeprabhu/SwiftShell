@@ -1,147 +1,62 @@
+#include "theme.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "theme.h"
 #define THEME_FILE ".swiftshell_theme"
 
-Theme catppuccinTheme =
-{
-    .name       = "catppuccin",
+/* Colors are ANSI truecolor escape sequences. bold/italic/underline/reset
+ * are identical across themes, so they share the ATTR macro. */
+#define ATTR "\033[1m", "\033[3m", "\033[4m", "\033[0m"
 
-    .background = "\033[48;2;30;30;46m",
-    .foreground = "\033[38;2;205;214;244m",
+static Theme themes[] = {
+    {"catppuccin", "\033[48;2;30;30;46m", "\033[38;2;205;214;244m", "\033[38;2;203;166;247m",
+     "\033[38;2;137;180;250m", "\033[38;2;245;194;231m", "\033[38;2;166;227;161m",
+     "\033[38;2;249;226;175m", "\033[38;2;243;139;168m", ATTR},
 
-    .primary    = "\033[38;2;203;166;247m",
-    .secondary  = "\033[38;2;137;180;250m",
-    .accent     = "\033[38;2;245;194;231m",
+    {"dracula", "\033[48;2;40;42;54m", "\033[38;2;248;248;242m", "\033[38;2;189;147;249m",
+     "\033[38;2;139;233;253m", "\033[38;2;255;121;198m", "\033[38;2;80;250;123m",
+     "\033[38;2;241;250;140m", "\033[38;2;255;85;85m", ATTR},
 
-    .success    = "\033[38;2;166;227;161m",
-    .warning    = "\033[38;2;249;226;175m",
-    .error      = "\033[38;2;243;139;168m",
+    {"gruvbox", "\033[48;2;40;40;40m", "\033[38;2;235;219;178m", "\033[38;2;215;153;33m",
+     "\033[38;2;131;165;152m", "\033[38;2;211;134;155m", "\033[38;2;184;187;38m",
+     "\033[38;2;250;189;47m", "\033[38;2;251;73;52m", ATTR},
 
-    .bold       = "\033[1m",
-    .italic     = "\033[3m",
-    .underline  = "\033[4m",
-    .reset      = "\033[0m"
+    {"nord", "\033[48;2;46;52;64m", "\033[38;2;216;222;233m", "\033[38;2;136;192;208m",
+     "\033[38;2;129;161;193m", "\033[38;2;180;142;173m", "\033[38;2;163;190;140m",
+     "\033[38;2;235;203;139m", "\033[38;2;191;97;106m", ATTR},
+
+    {"mono", "\033[40m", "\033[37m", "\033[97m", "\033[37m", "\033[97m", "\033[97m", "\033[37m",
+     "\033[97m", ATTR},
 };
 
-Theme draculaTheme =
+#define THEME_COUNT (sizeof(themes) / sizeof(themes[0]))
+
+static Theme* currentTheme = &themes[0];
+
+static Theme* findTheme(const char* name)
 {
-    .name       = "dracula",
+    for (size_t i = 0; i < THEME_COUNT; i++)
+        if (strcmp(themes[i].name, name) == 0)
+            return &themes[i];
 
-    .background = "\033[48;2;40;42;54m",
-    .foreground = "\033[38;2;248;248;242m",
-
-    .primary    = "\033[38;2;189;147;249m",
-    .secondary  = "\033[38;2;139;233;253m",
-    .accent     = "\033[38;2;255;121;198m",
-
-    .success    = "\033[38;2;80;250;123m",
-    .warning    = "\033[38;2;241;250;140m",
-    .error      = "\033[38;2;255;85;85m",
-
-    .bold       = "\033[1m",
-    .italic     = "\033[3m",
-    .underline  = "\033[4m",
-    .reset      = "\033[0m"
-};
-
-Theme gruvboxTheme =
-{
-    .name       = "gruvbox",
-
-    .background = "\033[48;2;40;40;40m",
-    .foreground = "\033[38;2;235;219;178m",
-
-    .primary    = "\033[38;2;215;153;33m",
-    .secondary  = "\033[38;2;131;165;152m",
-    .accent     = "\033[38;2;211;134;155m",
-
-    .success    = "\033[38;2;184;187;38m",
-    .warning    = "\033[38;2;250;189;47m",
-    .error      = "\033[38;2;251;73;52m",
-
-    .bold       = "\033[1m",
-    .italic     = "\033[3m",
-    .underline  = "\033[4m",
-    .reset      = "\033[0m"
-};
-
-Theme nordTheme =
-{
-    .name       = "nord",
-
-    .background = "\033[48;2;46;52;64m",
-    .foreground = "\033[38;2;216;222;233m",
-
-    .primary    = "\033[38;2;136;192;208m",
-    .secondary  = "\033[38;2;129;161;193m",
-    .accent     = "\033[38;2;180;142;173m",
-
-    .success    = "\033[38;2;163;190;140m",
-    .warning    = "\033[38;2;235;203;139m",
-    .error      = "\033[38;2;191;97;106m",
-
-    .bold       = "\033[1m",
-    .italic     = "\033[3m",
-    .underline  = "\033[4m",
-    .reset      = "\033[0m"
-};
-
-Theme monoTheme =
-{
-    .name       = "mono",
-
-    .background = "\033[40m",
-    .foreground = "\033[37m",
-
-    .primary    = "\033[97m",
-    .secondary  = "\033[37m",
-    .accent     = "\033[97m",
-
-    .success    = "\033[97m",
-    .warning    = "\033[37m",
-    .error      = "\033[97m",
-
-    .bold       = "\033[1m",
-    .italic     = "\033[3m",
-    .underline  = "\033[4m",
-    .reset      = "\033[0m"
-};
-
-Theme *currentTheme = &catppuccinTheme;
-
-void initTheme(void)
-{
-    currentTheme = &catppuccinTheme;
+    return NULL;
 }
 
-Theme *getTheme(void)
+Theme* getTheme(void)
 {
     return currentTheme;
 }
 
-int setTheme(const char *name)
+int setTheme(const char* name)
 {
-    if(strcmp(name, "catppuccin") == 0)
-        currentTheme = &catppuccinTheme;
+    Theme* theme = findTheme(name);
 
-    else if(strcmp(name, "dracula") == 0)
-        currentTheme = &draculaTheme;
-
-    else if(strcmp(name, "gruvbox") == 0)
-        currentTheme = &gruvboxTheme;
-
-    else if(strcmp(name, "nord") == 0)
-        currentTheme = &nordTheme;
-
-    else if(strcmp(name, "mono") == 0)
-        currentTheme = &monoTheme;
-
-    else
+    if (theme == NULL)
         return -1;
 
+    currentTheme = theme;
     applyTheme();
 
     return 0;
@@ -149,9 +64,7 @@ int setTheme(const char *name)
 
 void applyTheme(void)
 {
-    printf("%s", currentTheme->background);
-    printf("%s", currentTheme->foreground);
-
+    printf("%s%s", currentTheme->background, currentTheme->foreground);
     fflush(stdout);
 }
 
@@ -164,57 +77,60 @@ void resetTheme(void)
 void listThemes(void)
 {
     printf("\nAvailable themes:\n\n");
-    printf("  catppuccin\n");
-    printf("  dracula\n");
-    printf("  gruvbox\n");
-    printf("  nord\n");
-    printf("  mono\n");
+
+    for (size_t i = 0; i < THEME_COUNT; i++)
+        printf("  %s\n", themes[i].name);
+
     printf("\n");
+}
+
+/* Builds "$HOME/.swiftshell_theme", or NULL when HOME is unavailable. */
+static char* themeFilePath(char* path, size_t size)
+{
+    const char* home = getenv("HOME");
+
+    if (home == NULL)
+        return NULL;
+
+    snprintf(path, size, "%s/%s", home, THEME_FILE);
+    return path;
 }
 
 void saveTheme(void)
 {
-    const char *home = getenv("HOME");
-    if(home == NULL)
+    char path[512];
+    FILE* file;
+
+    if (themeFilePath(path, sizeof(path)) == NULL)
         return;
 
-    char path[512];
-    snprintf(path,sizeof(path),"%s/%s",home,THEME_FILE);
-
-    FILE *file = fopen(path, "w");
-    if(file == NULL)
+    file = fopen(path, "w");
+    if (file == NULL)
         return;
 
     fprintf(file, "%s\n", currentTheme->name);
     fclose(file);
 }
 
-
 void loadTheme(void)
 {
-    const char *home = getenv("HOME");
-    if(home == NULL)
-    {
-        initTheme();
-        return;
-    }
-
     char path[512];
-    snprintf(path,sizeof(path),"%s/%s",home,THEME_FILE);
-
-    FILE *file = fopen(path, "r");
-    if(file == NULL)
-    {
-        initTheme();
-        return;
-    }
-
     char name[64];
-    if(fgets(name, sizeof(name), file) != NULL)
-    {
-        name[strcspn(name, "\n")] = '\0';
-        if(setTheme(name) != 0)
-            initTheme();
+    FILE* file;
+    int loaded = 0;
+
+    file = themeFilePath(path, sizeof(path)) ? fopen(path, "r") : NULL;
+
+    if (file != NULL) {
+        loaded = fgets(name, sizeof(name), file) != NULL;
+        fclose(file);
     }
-    fclose(file);
+
+    if (loaded) {
+        name[strcspn(name, "\n")] = '\0';
+        if (setTheme(name) == 0)
+            return;
+    }
+
+    currentTheme = &themes[0];
 }

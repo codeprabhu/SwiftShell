@@ -4,8 +4,8 @@
 typedef struct ParsedCommand
 {
     int argc;
-    char ** argv;
-}ParsedCommand;
+    char** argv;
+} ParsedCommand;
 
 ParsedCommand parseInput(char* input);
 void freeParsedCommand(ParsedCommand* cmd);

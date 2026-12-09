@@ -3,7 +3,6 @@
 
 typedef struct
 {
-    char location[64];
     float temperature;
     float feelsLike;
     int humidity;
